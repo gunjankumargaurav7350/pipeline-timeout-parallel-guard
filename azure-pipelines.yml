@@ -1,0 +1,17 @@
+trigger:
+  branches:
+    include: [main]
+pool:
+  vmImage: 'ubuntu-latest'
+jobs:
+  - job: TimeoutGuard
+    timeoutInMinutes: 15
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '20.x'
+      - pwsh: |
+          node tests/test-timeout-guard.js
+          node scripts/check-yaml-timeouts.js .github/workflows/timeout-guard.yml
+          ./scripts/Stop-HungPipelineJobs.ps1 -DryRun
+        displayName: Enforce YAML Timeouts & Check Hung Jobs

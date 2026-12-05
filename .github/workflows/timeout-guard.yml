@@ -1,0 +1,22 @@
+name: Pipeline Timeout & Parallel Job Guard
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  enforce_timeouts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - shell: pwsh
+        run: |
+          node tests/test-timeout-guard.js
+          node scripts/check-yaml-timeouts.js .github/workflows/timeout-guard.yml
+          ./scripts/Stop-HungPipelineJobs.ps1 -DryRun
